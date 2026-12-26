@@ -1,43 +1,28 @@
-// Santa keeps a spare reindeer for the night the famous nose gives out.
-// This little program delivers exactly one naming line, nothing more.
-// The gate below guards the contest shape before anything hits disk.
-
+// Grandma, Santa's backup reindeer
+// Why Grandma: the song "Grandma Got Run Over by a Reindeer" makes her
+// the one person who survived a reindeer encounter, so she took the reins
+// as Santa's backup. One line, instant story, no explanation needed.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
-// The single entry line: a backup whose foghorn antlers announce
-// Christmas by sound when Rudolph cannot light the way.
-const ENTRY_LINE =
-  "Foghorn, Santa's backup reindeer: Rudolph's nose out? You'll hear Christmas coming.";
+const entry = "Grandma, Santa's backup reindeer: survived the song, took the reins.";
 
-const NEWLINE = String.fromCharCode(10);
-const CARRIAGE_RETURN = String.fromCharCode(13);
-const MAX_LENGTH = 160;
-
-// Check the line fits the one-line contest gate: present, short
-// enough, carrying real characters, and free of any line break.
-function validateEntryLine(line: string): void {
-  if (line.length < 1) {
-    throw new Error("Entry line is empty; it must name the backup reindeer.");
-  }
-  if (line.length > MAX_LENGTH) {
-    throw new Error("Entry line is over 160 characters; trim it to one breath.");
-  }
-  if (line.trim().length === 0) {
-    throw new Error("Entry line is only whitespace; a name is required.");
-  }
-  if (line.includes(NEWLINE) || line.includes(CARRIAGE_RETURN)) {
-    throw new Error("Entry line contains a line break; keep it to one line.");
-  }
+if (entry.trim().length === 0) {
+  throw new Error("entry is empty");
+}
+if (entry.length > 160) {
+  throw new Error("entry too long: " + entry.length + " chars");
 }
 
-// Resolve the output folder to an absolute path, create it if
-// needed, then write the validated line as UTF-8 plus one newline.
-function main(): void {
-  validateEntryLine(ENTRY_LINE);
-  const resolvedOutputDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
-  mkdirSync(resolvedOutputDir, { recursive: true });
-  writeFileSync(join(resolvedOutputDir, "entry.txt"), ENTRY_LINE + NEWLINE, "utf8");
-}
+const repoDir = dirname(fileURLToPath(import.meta.url));
+const envOut = process.env.MAKEFUN_OUTPUT_DIR;
+const outDir = envOut
+  ? isAbsolute(envOut)
+    ? envOut
+    : resolve(repoDir, envOut)
+  : join(repoDir, "output");
 
-main();
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), entry + String.fromCharCode(10), "utf8");
+console.log(entry);
